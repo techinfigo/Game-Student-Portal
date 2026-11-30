@@ -118,16 +118,18 @@ export default function PaidPdfs() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {ownedF.map((p, i) => (
                   <div key={p.id} className="card-solid overflow-hidden flex flex-col">
-                    {(p.thumbnailUrl || p.thumbnail) ? (
-                      <div className="h-28"><img src={p.thumbnailUrl || p.thumbnail} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" /></div>
-                    ) : (
-                      <div className={`h-28 flex items-center justify-center text-white/90 ${GRADS[i % 4]}`}><FileText size={34} /></div>
-                    )}
-                    <div className="p-4 flex flex-col flex-1">
-                      <span className="pill-green w-fit !text-[9px] !px-2 !py-0.5 mb-1.5">Owned</span>
-                      <p className="font-bold text-slate-900 text-sm leading-tight flex-1">{p.title}</p>
-                      <p className="text-[11px] text-slate-400 font-bold mt-1">PDF · {p.examTag || p.category || 'SSC JE / RRB JE'}</p>
-                      <Link to={`/library/${p.id}`} className="btn-dark mt-3">Open</Link>
+                    <div className="relative h-44">
+                      {(p.thumbnailUrl || p.thumbnail) ? (
+                        <img src={p.thumbnailUrl || p.thumbnail} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                      ) : (
+                        <div className={`w-full h-full flex items-center justify-center text-white/90 ${GRADS[i % 4]}`}><FileText size={38} /></div>
+                      )}
+                      <span className="absolute top-2.5 left-2.5 pill-green !text-[9px] !px-2 !py-0.5 shadow-sm">Owned</span>
+                    </div>
+                    <div className="p-3.5 flex flex-col flex-1">
+                      <p className="font-bold text-slate-900 text-sm leading-snug line-clamp-2 flex-1">{p.title}</p>
+                      <p className="text-[11px] text-slate-400 font-bold mt-1.5 mb-3">PDF · {p.examTag || p.category || 'SSC JE / RRB JE'}</p>
+                      <Link to={`/library/${p.id}`} className="btn-dark !py-2.5">Open</Link>
                     </div>
                   </div>
                 ))}
@@ -142,15 +144,22 @@ export default function PaidPdfs() {
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {lockedF.slice(0, 8).map((p) => (
                   <div key={p.id} className="card-solid overflow-hidden flex flex-col">
-                    <div className="h-24 bg-gradient-to-br from-[#2a3b38] to-[#1c2a27] flex items-center justify-center text-white/40 relative">
-                      <FileText size={28} />
-                      <span className="absolute top-2 right-2 bg-black/40 text-white p-1 rounded-md"><Lock size={12} /></span>
+                    <div className="relative h-40">
+                      {(p.thumbnailUrl || p.thumbnail) ? (
+                        <>
+                          <img src={p.thumbnailUrl || p.thumbnail} alt="" className="w-full h-full object-cover grayscale opacity-60" referrerPolicy="no-referrer" />
+                          <div className="absolute inset-0 bg-black/20" />
+                        </>
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-[#2a3b38] to-[#1c2a27] flex items-center justify-center text-white/40"><FileText size={34} /></div>
+                      )}
+                      <span className="absolute top-2.5 left-2.5 text-[9px] font-black uppercase tracking-widest bg-white/90 text-slate-500 px-2 py-0.5 rounded shadow-sm">Not purchased</span>
+                      <span className="absolute top-2.5 right-2.5 bg-black/50 text-white p-1 rounded-md"><Lock size={12} /></span>
                     </div>
                     <div className="p-3.5 flex flex-col flex-1">
-                      <span className="inline-flex w-fit text-[9px] font-black uppercase tracking-widest bg-slate-100 text-slate-400 px-2 py-0.5 rounded mb-1.5">Not purchased</span>
-                      <p className="font-bold text-slate-900 text-sm leading-tight flex-1">{p.title}</p>
-                      <p className="text-[11px] text-slate-400 font-bold mt-0.5">{kindOf(p) === 'Notes' ? 'PDF' : 'PDF bundle'}</p>
-                      <a href={settings.liveAppLink} target="_blank" rel="noopener noreferrer" className="btn-gold mt-3 !text-xs !py-2.5">Unlock on GAME Live App <ExternalLink size={12} /></a>
+                      <p className="font-bold text-slate-900 text-sm leading-snug line-clamp-2 flex-1">{p.title}</p>
+                      <p className="text-[11px] text-slate-400 font-bold mt-1.5 mb-3">{kindOf(p) === 'Notes' ? 'PDF' : 'PDF bundle'}</p>
+                      <a href={settings.liveAppLink} target="_blank" rel="noopener noreferrer" className="btn-gold !text-xs !py-2.5">Unlock on GAME Live App <ExternalLink size={12} /></a>
                     </div>
                   </div>
                 ))}

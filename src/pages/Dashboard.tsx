@@ -140,21 +140,21 @@ export default function Dashboard() {
           {freePicks.map((f, i) => {
             return (
               <Link key={f.kind + f.id} to={f.to} className="card-solid overflow-hidden flex flex-col card-hover">
-                {f.thumb ? (
-                  <div className="h-24 relative">
+                <div className="relative h-40">
+                  {f.thumb ? (
                     <img src={f.thumb} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                    {f.kind === 'video' && <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-white"><PlayCircle size={28} /></span>}
-                  </div>
-                ) : (
-                  <div className={`h-24 flex items-center justify-center text-white/90 ${FREE_GRADIENTS[i % 4]}`}>
-                    {f.kind === 'video' ? <PlayCircle size={28} /> : <FileText size={28} />}
-                  </div>
-                )}
-                <div className="p-4 flex flex-col flex-1">
-                  <span className="inline-flex w-fit text-[9px] font-black uppercase tracking-widest bg-game-gold/15 text-[#b8860b] px-2 py-0.5 rounded mb-1.5">Free</span>
-                  <p className="font-bold text-slate-900 text-sm leading-tight flex-1">{f.title}</p>
-                  <p className="text-[11px] text-slate-400 font-bold mt-1">{f.sub}</p>
-                  <span className="mt-3 w-full text-center bg-game-teal/5 text-game-teal font-black text-xs py-2.5 rounded-xl">{f.kind === 'video' ? 'Watch' : 'Access free'}</span>
+                  ) : (
+                    <div className={`w-full h-full flex items-center justify-center text-white/90 ${FREE_GRADIENTS[i % 4]}`}>
+                      {f.kind === 'video' ? <PlayCircle size={32} /> : <FileText size={32} />}
+                    </div>
+                  )}
+                  <span className="absolute top-2.5 left-2.5 text-[9px] font-black uppercase tracking-widest bg-white/95 text-[#b8860b] px-2 py-0.5 rounded shadow-sm">Free</span>
+                  {f.kind === 'video' && f.thumb && <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-white"><PlayCircle size={34} /></span>}
+                </div>
+                <div className="p-3.5 flex flex-col flex-1">
+                  <p className="font-bold text-slate-900 text-sm leading-snug line-clamp-2 flex-1">{f.title}</p>
+                  <p className="text-[11px] text-slate-400 font-bold mt-1.5">{f.sub}</p>
+                  <span className="text-game-teal font-black text-xs mt-2.5 inline-flex items-center gap-1">{f.kind === 'video' ? 'Watch' : 'Access free'} <ArrowRight size={13} /></span>
                 </div>
               </Link>
             );
