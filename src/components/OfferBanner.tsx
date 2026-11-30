@@ -84,9 +84,9 @@ export default function OfferBanner({ offerPercent, liveAppLink, onComplete }: P
               return (
                 <span key={f.key as string}
                   className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full ${
-                    done ? 'bg-[#0f2e29] text-white' : 'bg-white text-slate-500 border border-slate-200'
+                    done ? 'bg-[#0f2e29] text-white' : 'bg-white text-slate-600 border border-slate-200'
                   }`}>
-                  {done && <Check size={12} />} {f.label}
+                  {done && <Check size={12} strokeWidth={3} className="text-game-gold" />} {f.label}
                 </span>
               );
             })}

@@ -22,9 +22,9 @@ type Chip = typeof CHIPS[number];
 
 const GRADS = [
   'bg-gradient-to-br from-[#1b4d44] to-[#0f3a33]',
-  'bg-gradient-to-br from-[#14433b] to-[#0d322c]',
   'bg-gradient-to-br from-[#e8b93a] to-[#c9972a]',
-  'bg-gradient-to-br from-[#0f2e29] to-[#0a211d]',
+  'bg-gradient-to-br from-[#1e5a50] to-[#14433b]',
+  'bg-gradient-to-br from-[#122a26] to-[#0a1b18]',
 ];
 
 function kindOf(p: PdfDoc): Chip {
@@ -118,7 +118,7 @@ export default function PaidPdfs() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {ownedF.map((p, i) => (
                   <div key={p.id} className="card-solid overflow-hidden flex flex-col">
-                    <div className={`h-28 flex items-center justify-center ${GRADS[i % 4]} ${i % 4 === 2 ? 'text-[#0f2e29]' : 'text-white/90'}`}><FileText size={34} /></div>
+                    <div className={`h-28 flex items-center justify-center text-white/90 ${GRADS[i % 4]}`}><FileText size={34} /></div>
                     <div className="p-4 flex flex-col flex-1">
                       <span className="pill-green w-fit !text-[9px] !px-2 !py-0.5 mb-1.5">Owned</span>
                       <p className="font-bold text-slate-900 text-sm leading-tight flex-1">{p.title}</p>

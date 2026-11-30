@@ -19,9 +19,9 @@ type Tab = typeof TABS[number];
 
 const GRADS = [
   'bg-gradient-to-br from-[#1b4d44] to-[#0f3a33]',
-  'bg-gradient-to-br from-[#14433b] to-[#0d322c]',
   'bg-gradient-to-br from-[#e8b93a] to-[#c9972a]',
-  'bg-gradient-to-br from-[#0f2e29] to-[#0a211d]',
+  'bg-gradient-to-br from-[#1e5a50] to-[#14433b]',
+  'bg-gradient-to-br from-[#122a26] to-[#0a1b18]',
 ];
 
 function videoLink(v: FirestoreVideoLecture): string {
@@ -121,10 +121,9 @@ export default function FreeLibrary() {
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {filtered.map((i, idx) => {
-            const gold = idx % 4 === 2;
             const body = (
               <>
-                <div className={`h-24 flex items-center justify-center ${GRADS[idx % 4]} ${gold ? 'text-[#0f2e29]' : 'text-white/90'}`}>{i.kind === 'video' ? <PlayCircle size={28} /> : <FileText size={28} />}</div>
+                <div className={`h-24 flex items-center justify-center text-white/90 ${GRADS[idx % 4]}`}>{i.kind === 'video' ? <PlayCircle size={28} /> : <FileText size={28} />}</div>
                 <div className="p-4 flex flex-col flex-1">
                   <span className="inline-flex w-fit text-[9px] font-black uppercase tracking-widest bg-game-gold/15 text-[#b8860b] px-2 py-0.5 rounded mb-1.5">Free</span>
                   <p className="font-bold text-slate-900 text-sm leading-tight flex-1">{i.title}</p>
