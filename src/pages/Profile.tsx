@@ -12,6 +12,7 @@ import { useAuth } from '../context/AuthContext';
 import { db, storage } from '../firebase';
 import { getInitials } from '../utils';
 import ProfileChip from '../components/ProfileChip';
+import Select from '../components/Select';
 import {
   getCompletion, getOffer, PROFILE_FIELDS,
   EDUCATION_OPTIONS, EXAM_GOAL_OPTIONS, BRANCH_OPTIONS,
@@ -149,15 +150,15 @@ export default function Profile() {
               <Field label="Full name">{editing ? <input className="inp" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /> : <p className="v">{val(student?.name)}</p>}</Field>
               <Field label="Mobile"><div className="flex items-center gap-2"><p className="v !text-slate-500 flex-1">{val(student?.phoneNumber)}</p>{student?.phoneNumber && <span className="text-[8px] font-black bg-green-50 text-green-600 px-2 py-1 rounded border border-green-100 uppercase tracking-widest">Verified</span>}</div></Field>
               <Field label="Email (optional)">{editing ? <input className="inp" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Not provided" /> : <p className="v">{val(student?.email)}</p>}</Field>
-              <Field label="Education">{editing ? <select className="inp" value={form.education} onChange={(e) => setForm({ ...form, education: e.target.value })}><option value="">Select</option>{EDUCATION_OPTIONS.map((o) => <option key={o}>{o}</option>)}</select> : <p className="v">{val(student?.education)}</p>}</Field>
+              <Field label="Education">{editing ? <Select value={form.education} onChange={(v) => setForm({ ...form, education: v })} options={EDUCATION_OPTIONS} /> : <p className="v">{val(student?.education)}</p>}</Field>
             </div>
           </div>
 
           <div className="card-solid p-6">
             <h3 className="font-black text-slate-900 text-lg mb-5">Exam preferences</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              <Field label="Branch">{editing ? <select className="inp" value={form.branch} onChange={(e) => setForm({ ...form, branch: e.target.value })}><option value="">Select</option>{BRANCH_OPTIONS.map((o) => <option key={o}>{o}</option>)}</select> : <p className="v">{val(student?.branch)}</p>}</Field>
-              <Field label="Exam goal">{editing ? <select className="inp" value={form.examGoal} onChange={(e) => setForm({ ...form, examGoal: e.target.value })}><option value="">Select</option>{EXAM_GOAL_OPTIONS.map((o) => <option key={o}>{o}</option>)}</select> : <p className="v">{val(student?.examGoal)}</p>}</Field>
+              <Field label="Branch">{editing ? <Select value={form.branch} onChange={(v) => setForm({ ...form, branch: v })} options={BRANCH_OPTIONS} /> : <p className="v">{val(student?.branch)}</p>}</Field>
+              <Field label="Exam goal">{editing ? <Select value={form.examGoal} onChange={(v) => setForm({ ...form, examGoal: v })} options={EXAM_GOAL_OPTIONS} /> : <p className="v">{val(student?.examGoal)}</p>}</Field>
             </div>
             <div className="mt-5">
               <label className="label-caps !text-[10px]">Also interested in</label>

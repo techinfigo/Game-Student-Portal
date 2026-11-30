@@ -10,6 +10,7 @@ import { X, Gift, Check, Loader2, Camera } from 'lucide-react';
 import { db, storage } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { getInitials } from '../utils';
+import Select from './Select';
 import {
   getCompletion,
   EDUCATION_OPTIONS,
@@ -173,19 +174,11 @@ export default function ProfileCompleteModal({ offerPercent, onClose, onSaved }:
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Branch</label>
-                <select value={form.branch} onChange={(e) => setForm({ ...form, branch: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3 text-sm font-bold text-slate-900 focus:border-game-teal outline-none">
-                  <option value="">Select branch</option>
-                  {BRANCH_OPTIONS.map((b) => <option key={b} value={b}>{b}</option>)}
-                </select>
+                <Select value={form.branch} onChange={(v) => setForm({ ...form, branch: v })} options={BRANCH_OPTIONS} placeholder="Select branch" />
               </div>
               <div>
                 <label className="block text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5">Passing / current year</label>
-                <select value={form.passingYear} onChange={(e) => setForm({ ...form, passingYear: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl py-2.5 px-3 text-sm font-bold text-slate-900 focus:border-game-teal outline-none">
-                  <option value="">Select year</option>
-                  {years.map((y) => <option key={y} value={y}>{y}</option>)}
-                </select>
+                <Select value={form.passingYear} onChange={(v) => setForm({ ...form, passingYear: v })} options={years} placeholder="Select year" />
               </div>
             </div>
 
