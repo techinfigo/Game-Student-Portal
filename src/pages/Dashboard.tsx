@@ -3,47 +3,51 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  PlayCircle, ClipboardCheck, ExternalLink, FileText, Video as VideoIcon,
-  ChevronRight, Bell, BellOff, ArrowRight, PartyPopper,
+  PlayCircle, ClipboardCheck, FileText, Check, ExternalLink, ArrowRight,
+  PartyPopper, Video as VideoIcon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getAll, getWhere } from '../services/dataService';
-import { FirestorePdf, FirestorePurchase, FirestoreVideoLecture, FirestoreAnnouncement } from '../types';
+import { FirestorePdf, FirestorePurchase, FirestoreVideoLecture } from '../types';
 import { useSiteSettings } from '../hooks/useSiteSettings';
-import { getCompletion, getOffer } from '../lib/offer';
+import { getCompletion } from '../lib/offer';
 import OfferBanner from '../components/OfferBanner';
+import ProfileChip from '../components/ProfileChip';
 import ProfileCompleteModal from '../components/ProfileCompleteModal';
 
 type PdfDoc = FirestorePdf & { id: string };
 type VideoDoc = FirestoreVideoLecture & { id: string };
 type PurchaseDoc = FirestorePurchase & { id: string };
-type AnnDoc = FirestoreAnnouncement & { id: string };
+
+// Header gradients for the free cards (cycled), matching the mockup.
+const FREE_GRADIENTS = [
+  'bg-gradient-to-br from-[#1b4d44] to-[#0f3a33]',
+  'bg-gradient-to-br from-[#14433b] to-[#0d322c]',
+  'bg-gradient-to-br from-[#e8b93a] to-[#c9972a]',
+  'bg-gradient-to-br from-[#0f2e29] to-[#0a211d]',
+];
 
 export default function Dashboard() {
   const { student, user } = useAuth();
   const settings = useSiteSettings();
   const [showModal, setShowModal] = useState(false);
   const [toast, setToast] = useState(false);
-
   const [pdfs, setPdfs] = useState<PdfDoc[]>([]);
   const [videos, setVideos] = useState<VideoDoc[]>([]);
   const [purchases, setPurchases] = useState<PurchaseDoc[]>([]);
-  const [anns, setAnns] = useState<AnnDoc[]>([]);
 
   const completion = getCompletion(student);
-  const offer = getOffer(student);
+  const goal = student?.examGoal || '';
 
   useEffect(() => {
     let on = true;
     getAll<FirestorePdf>('pdfs').then((d) => on && setPdfs(d));
     getAll<FirestoreVideoLecture>('videoLectures').then((d) => on && setVideos(d));
-    getAll<FirestoreAnnouncement>('announcements').then((d) => on && setAnns(d.filter((a) => a.active === true)));
     return () => { on = false; };
   }, []);
-
   useEffect(() => {
     let on = true;
     if (!user) return;
@@ -51,10 +55,8 @@ export default function Dashboard() {
     return () => { on = false; };
   }, [user]);
 
-  // Show the first-login pop-up once per session while the profile is incomplete.
   useEffect(() => {
-    if (!student) return;
-    if (completion.isComplete) return;
+    if (!student || completion.isComplete) return;
     if (sessionStorage.getItem('gameProfilePopupShown')) return;
     sessionStorage.setItem('gameProfilePopupShown', '1');
     const t = setTimeout(() => setShowModal(true), 600);
@@ -64,159 +66,147 @@ export default function Dashboard() {
   const ownedIds = useMemo(() => new Set(purchases.map((p) => p.pdfId).filter(Boolean)), [purchases]);
   const ownedPdfs = useMemo(() => pdfs.filter((p) => ownedIds.has(p.id)), [pdfs, ownedIds]);
 
-  // Free picks, personalised by goal once the profile is complete.
-  const goal = student?.examGoal || '';
-  const freePdfs = useMemo(() => pdfs.filter((p) => p.isFree === true), [pdfs]);
   const freePicks = useMemo(() => {
-    const items: { id: string; title: string; sub: string; kind: 'pdf' | 'video'; to: string }[] = [
-      ...freePdfs.map((p) => ({ id: p.id, title: p.title, sub: `Free PDF · ${p.category || p.examTag || 'Notes'}`, kind: 'pdf' as const, to: `/library/${p.id}` })),
-      ...videos.slice(0, 6).map((v) => ({ id: v.id, title: v.title, sub: `Free video · ${v.subtitle || v.tag || 'Lesson'}`, kind: 'video' as const, to: `/free` })),
+    const items = [
+      ...pdfs.filter((p) => p.isFree === true).map((p) => ({ id: p.id, title: p.title, sub: p.category?.toLowerCase().includes('video') ? 'Free video' : 'Free PDF', kind: 'pdf' as const, to: `/library/${p.id}`, text: `${p.title} ${p.category || ''} ${p.examTag || ''}`.toLowerCase() })),
+      ...videos.map((v) => ({ id: v.id, title: v.title, sub: 'Free video', kind: 'video' as const, to: '/free', text: `${v.title} ${v.subtitle || ''} ${v.tag || ''}`.toLowerCase() })),
     ];
     if (completion.isComplete && goal) {
       const g = goal.toLowerCase();
-      items.sort((a, b) => Number((b.sub).toLowerCase().includes(g)) - Number((a.sub).toLowerCase().includes(g)));
+      items.sort((a, b) => Number(b.text.includes(g)) - Number(a.text.includes(g)));
     }
-    return items.slice(0, 3);
-  }, [freePdfs, videos, completion.isComplete, goal]);
+    return items.slice(0, 4);
+  }, [pdfs, videos, completion.isComplete, goal]);
 
   return (
-    <div className="space-y-8">
-      {/* Welcome */}
-      <section className="flex items-start justify-between gap-4">
+    <div className="space-y-7">
+      {/* Greeting */}
+      <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Welcome back, {student?.name || 'Student'}</h2>
-          <p className="text-slate-500 mt-1 font-medium text-sm">Your learning, purchases and offers in one place.</p>
+          <p className="text-slate-500 font-medium text-sm mt-1">Everything you bought, in three places.</p>
         </div>
-        <Link to="/profile" className="flex items-center gap-3 bg-white p-2 pr-3 rounded-xl border border-slate-200 hover:border-slate-300 transition-all shrink-0">
-          <div className="relative w-10 h-10">
-            <svg viewBox="0 0 36 36" className="w-10 h-10 -rotate-90">
-              <circle cx="18" cy="18" r="16" fill="none" stroke="#e2e8f0" strokeWidth="3" />
-              <circle cx="18" cy="18" r="16" fill="none" stroke="#d4af37" strokeWidth="3" strokeLinecap="round"
-                strokeDasharray={`${(completion.percent / 100) * 100.5} 100.5`} />
-            </svg>
-            <span className="absolute inset-0 flex items-center justify-center text-[10px] font-black text-slate-700">{completion.percent}%</span>
-          </div>
-          <div className="hidden sm:block">
-            <p className="text-sm font-black text-slate-900 leading-tight">{student?.name || 'Student'}</p>
-            <p className="text-[10px] text-slate-400 font-bold">{goal ? `Goal: ${goal}` : 'Set your goal'}</p>
-          </div>
-        </Link>
-      </section>
+        <ProfileChip />
+      </div>
 
-      {/* Offer banner (locked / live / hidden) */}
-      <OfferBanner
-        offerPercent={settings.offerPercent}
-        liveAppLink={settings.liveAppLink}
-        couponCode={settings.offerCouponCode}
-        onComplete={() => setShowModal(true)}
-      />
+      <OfferBanner offerPercent={settings.offerPercent} liveAppLink={settings.liveAppLink} onComplete={() => setShowModal(true)} />
 
-      {/* The two Explore blocks */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <a href={settings.liveAppLink} target="_blank" rel="noopener noreferrer"
-          className="card-solid relative overflow-hidden bg-gradient-to-br from-game-teal to-game-teal-dark text-white p-7 group card-hover">
-          <PlayCircle size={120} className="absolute -right-4 -bottom-6 text-white/5" />
-          <span className="label-caps !text-[9px] !text-game-gold">Video Courses · Live + Recorded</span>
-          <h3 className="text-2xl font-black mt-2">Explore Courses</h3>
-          <p className="text-sm text-white/70 mt-1 max-w-xs relative z-10">Browse all GAME courses and enrol on the GAME Live App.</p>
-          <span className="relative z-10 inline-flex items-center gap-2 bg-game-gold text-slate-900 px-5 py-2.5 rounded-xl font-black text-sm mt-5">Open GAME Live App <ExternalLink size={15} /></span>
-        </a>
-        <a href={settings.testSeriesLink} target="_blank" rel="noopener noreferrer"
-          className="card-solid relative overflow-hidden bg-game-gold text-slate-900 p-7 group card-hover">
-          <ClipboardCheck size={120} className="absolute -right-4 -bottom-6 text-slate-900/5" />
-          <span className="label-caps !text-[9px] !text-slate-700">Practice · Test Series</span>
-          <h3 className="text-2xl font-black mt-2">Explore Test Series</h3>
-          <p className="text-sm text-slate-800/80 mt-1 max-w-xs relative z-10">Buy and attempt exam-wise tests on the GAME Test Series Portal.</p>
-          <span className="relative z-10 inline-flex items-center gap-2 bg-slate-900 text-white px-5 py-2.5 rounded-xl font-black text-sm mt-5">Open Test Series Portal <ExternalLink size={15} /></span>
-        </a>
-      </section>
+      {/* Three destination cards */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <DestinationCard
+          icon={<PlayCircle size={22} />} iconGold={false}
+          title="Courses" opensIn="Opens in the GAME Live App"
+          items={[]} ownedCount={0} total={0}
+          emptyLabel="Explore courses" emptyHref={settings.liveAppLink}
+          doneLabel="Continue on Live App" doneHref={settings.liveAppLink} external
+        />
+        <DestinationCard
+          icon={<ClipboardCheck size={22} />} iconGold={false}
+          title="Test Series" opensIn="Opens in the Test Series Portal"
+          items={[]} ownedCount={0} total={0}
+          emptyLabel="Explore test series" emptyHref={settings.testSeriesLink}
+          doneLabel="Open Test Series Portal" doneHref={settings.testSeriesLink} external
+        />
+        <DestinationCard
+          icon={<FileText size={22} />} iconGold
+          title="Paid PDFs" opensIn="Opens here, on the website"
+          items={ownedPdfs.slice(0, 3).map((p) => ({ title: p.title, sub: 'PDF' }))}
+          ownedCount={ownedPdfs.length} total={ownedPdfs.length}
+          emptyLabel="Browse Paid PDFs" emptyTo="/paid-pdfs"
+          doneLabel="Open Paid PDFs" doneTo="/paid-pdfs"
+        />
+      </div>
 
-      {/* Previews: My Resources + Free Library */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* My Resources preview */}
-        <div className="card-solid p-6">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <h3 className="font-black text-slate-900">My Resources</h3>
-              {ownedPdfs.length > 0 && <span className="label-caps !text-[8px]">{Math.min(4, ownedPdfs.length)} of {ownedPdfs.length} shown</span>}
-            </div>
-            <Link to="/my-resources" className="text-xs font-black text-game-teal hover:underline inline-flex items-center gap-1">Open My Resources <ArrowRight size={13} /></Link>
-          </div>
-          {ownedPdfs.length === 0 ? (
-            <p className="text-sm text-slate-400 py-6 text-center">Nothing purchased yet. Your notes, videos and test series will show here.</p>
-          ) : (
-            <div className="space-y-2">
-              {ownedPdfs.slice(0, 4).map((p) => (
-                <Link key={p.id} to={`/library/${p.id}`} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:border-slate-300 transition-all group">
-                  <div className="p-2 bg-slate-50 rounded-lg text-slate-400"><FileText size={16} /></div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-slate-900 truncate">{p.title}</p>
-                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wide">PDF · {p.examTag || p.category || 'Notes'}</p>
-                  </div>
-                  <span className="text-xs font-black text-game-teal">Open</span>
-                </Link>
-              ))}
-            </div>
-          )}
+      {/* Free Library row */}
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-black text-slate-900 text-lg">Free Library <span className="text-slate-400 font-bold text-sm">· {completion.isComplete && goal ? `Picked for ${goal}` : 'Complete profile to personalise'}</span></h3>
+          <Link to="/free" className="text-sm font-black text-game-teal hover:underline inline-flex items-center gap-1">Browse all <ArrowRight size={14} /></Link>
         </div>
-
-        {/* Free Library preview */}
-        <div className="card-solid p-6">
-          <div className="flex items-center justify-between mb-1">
-            <h3 className="font-black text-slate-900">Free Library</h3>
-            <Link to="/free" className="text-xs font-black text-game-teal hover:underline inline-flex items-center gap-1">Browse all <ArrowRight size={13} /></Link>
-          </div>
-          <p className="text-[11px] font-bold text-slate-400 mb-3">
-            {completion.isComplete && goal ? `Picked for ${goal}` : 'Complete profile to personalise'}
-          </p>
-          {freePicks.length === 0 ? (
-            <p className="text-sm text-slate-400 py-6 text-center">Free material will appear here.</p>
-          ) : (
-            <div className="space-y-2">
-              {freePicks.map((f) => (
-                <Link key={f.kind + f.id} to={f.to} className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:border-slate-300 transition-all">
-                  <div className="p-2 bg-slate-50 rounded-lg text-slate-400">{f.kind === 'video' ? <VideoIcon size={16} /> : <FileText size={16} />}</div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-slate-900 truncate">{f.title}</p>
-                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wide">{f.sub}</p>
-                  </div>
-                  <span className="text-xs font-black text-game-teal">{f.kind === 'video' ? 'Watch' : 'Open'}</span>
-                </Link>
-              ))}
-            </div>
-          )}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {freePicks.map((f, i) => {
+            const gold = i % 4 === 2;
+            return (
+              <Link key={f.kind + f.id} to={f.to} className="card-solid overflow-hidden flex flex-col card-hover">
+                <div className={`h-24 flex items-center justify-center ${FREE_GRADIENTS[i % 4]} ${gold ? 'text-[#0f2e29]' : 'text-white/90'}`}>
+                  {f.kind === 'video' ? <PlayCircle size={28} /> : <FileText size={28} />}
+                </div>
+                <div className="p-4 flex flex-col flex-1">
+                  <span className="inline-flex w-fit text-[9px] font-black uppercase tracking-widest bg-game-gold/15 text-[#b8860b] px-2 py-0.5 rounded mb-1.5">Free</span>
+                  <p className="font-bold text-slate-900 text-sm leading-tight flex-1">{f.title}</p>
+                  <p className="text-[11px] text-slate-400 font-bold mt-1">{f.sub}</p>
+                  <span className="mt-3 w-full text-center bg-game-teal/5 text-game-teal font-black text-xs py-2.5 rounded-xl">{f.kind === 'video' ? 'Watch' : 'Access free'}</span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
-      </section>
-
-      {/* Notices */}
-      <section>
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2"><Bell size={18} className="text-game-teal" /><h3 className="font-black text-slate-900">Notices</h3></div>
-        </div>
-        {anns.length === 0 ? (
-          <div className="card-solid p-8 flex flex-col items-center text-slate-400"><BellOff size={28} className="opacity-30 mb-2" /><p className="text-sm font-bold">No notices right now</p></div>
-        ) : (
-          <div className="card-solid divide-y divide-slate-50">
-            {anns.slice(0, 4).map((a) => (
-              <div key={a.id} className="p-4 flex gap-3">
-                <div className="mt-1.5 h-1.5 w-1.5 rounded-full bg-game-gold shrink-0" />
-                <div><p className="text-sm font-bold text-slate-900">{a.title}</p><p className="text-xs text-slate-500 mt-0.5">{a.message}</p><p className="text-[10px] text-slate-300 font-bold uppercase tracking-widest mt-1">{a.date}</p></div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      </div>
 
       {showModal && (
         <ProfileCompleteModal offerPercent={settings.offerPercent} onClose={() => setShowModal(false)}
           onSaved={() => { setToast(true); setTimeout(() => setToast(false), 5000); }} />
       )}
-
       {toast && (
         <div className="fixed bottom-24 lg:bottom-8 left-1/2 -translate-x-1/2 z-[110] bg-game-teal text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2 font-black text-sm">
           <PartyPopper size={18} className="text-game-gold" /> {settings.offerPercent}% OFF unlocked · 7-day timer started!
         </div>
       )}
+    </div>
+  );
+}
+
+interface CardItem { title: string; sub: string }
+function DestinationCard(props: {
+  icon: ReactNode; iconGold: boolean; title: string; opensIn: string;
+  items: CardItem[]; ownedCount: number; total: number;
+  emptyLabel: string; emptyHref?: string; emptyTo?: string;
+  doneLabel: string; doneHref?: string; doneTo?: string; external?: boolean;
+}) {
+  const purchased = props.ownedCount > 0;
+  const Btn = () => {
+    const label = purchased ? props.doneLabel : props.emptyLabel;
+    const cls = purchased ? 'btn-dark' : 'btn-gold';
+    const icon = props.external ? <ExternalLink size={15} /> : <ArrowRight size={15} />;
+    const content = <>{label} {icon}</>;
+    if (purchased ? props.doneTo : props.emptyTo) {
+      return <Link to={(purchased ? props.doneTo : props.emptyTo)!} className={cls}>{content}</Link>;
+    }
+    return <a href={purchased ? props.doneHref : props.emptyHref} target="_blank" rel="noopener noreferrer" className={cls}>{content}</a>;
+  };
+
+  return (
+    <div className="rounded-2xl bg-forest p-6 flex flex-col min-h-[340px]">
+      <div className="flex items-center gap-3 mb-4">
+        <div className={`p-2.5 rounded-xl ${props.iconGold ? 'bg-game-gold text-[#0f2e29]' : 'bg-white/10 text-white'}`}>{props.icon}</div>
+        <div>
+          <h3 className="text-white font-black text-lg leading-none">{props.title}</h3>
+          <p className="text-white/45 text-[11px] font-bold mt-1">{props.opensIn}</p>
+        </div>
+      </div>
+
+      {purchased ? (
+        <span className="pill-green w-fit mb-3">{props.ownedCount} purchased</span>
+      ) : (
+        <span className="inline-flex w-fit items-center gap-1.5 text-[11px] font-black bg-white/10 text-white/60 px-2.5 py-1 rounded-full mb-3">Not purchased yet</span>
+      )}
+
+      <div className="flex-1 space-y-2">
+        {props.items.map((it, i) => (
+          <div key={i} className="flex items-center gap-2 bg-white/5 rounded-xl px-3 py-2.5">
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-bold text-white truncate">{it.title}</p>
+              <p className="text-[10px] text-white/40 font-bold">{it.sub}</p>
+            </div>
+            <span className="w-5 h-5 rounded-full bg-game-gold/90 text-[#0f2e29] flex items-center justify-center shrink-0"><Check size={12} strokeWidth={3} /></span>
+          </div>
+        ))}
+        {purchased && props.total > props.items.length && (
+          <p className="text-[11px] font-black text-white/40 pl-1 pt-1">+ {props.total - props.items.length} more</p>
+        )}
+      </div>
+
+      <div className="mt-4"><Btn /></div>
     </div>
   );
 }
