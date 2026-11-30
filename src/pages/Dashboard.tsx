@@ -14,6 +14,7 @@ import { getAll, getWhere } from '../services/dataService';
 import { FirestorePdf, FirestorePurchase, FirestoreVideoLecture } from '../types';
 import { useSiteSettings } from '../hooks/useSiteSettings';
 import { getCompletion } from '../lib/offer';
+import { youtubeThumb } from '../lib/image';
 import OfferBanner from '../components/OfferBanner';
 import ProfileChip from '../components/ProfileChip';
 import ProfileCompleteModal from '../components/ProfileCompleteModal';
@@ -80,8 +81,8 @@ export default function Dashboard() {
 
   const freePicks = useMemo(() => {
     const items = [
-      ...pdfs.filter((p) => p.isFree === true).map((p) => ({ id: p.id, title: p.title, sub: p.category?.toLowerCase().includes('video') ? 'Free video' : 'Free PDF', kind: 'pdf' as const, to: `/library/${p.id}`, text: `${p.title} ${p.category || ''} ${p.examTag || ''}`.toLowerCase() })),
-      ...videos.map((v) => ({ id: v.id, title: v.title, sub: 'Free video', kind: 'video' as const, to: '/free', text: `${v.title} ${v.subtitle || ''} ${v.tag || ''}`.toLowerCase() })),
+      ...pdfs.filter((p) => p.isFree === true).map((p) => ({ id: p.id, title: p.title, sub: p.category?.toLowerCase().includes('video') ? 'Free video' : 'Free PDF', kind: 'pdf' as const, to: `/library/${p.id}`, thumb: p.thumbnailUrl || p.thumbnail, text: `${p.title} ${p.category || ''} ${p.examTag || ''}`.toLowerCase() })),
+      ...videos.map((v) => ({ id: v.id, title: v.title, sub: 'Free video', kind: 'video' as const, to: '/free', thumb: v.thumbnailUrl || youtubeThumb(v.videoId, v.youtubeUrl), text: `${v.title} ${v.subtitle || ''} ${v.tag || ''}`.toLowerCase() })),
     ];
     if (completion.isComplete && goal) {
       const g = goal.toLowerCase();
@@ -139,9 +140,16 @@ export default function Dashboard() {
           {freePicks.map((f, i) => {
             return (
               <Link key={f.kind + f.id} to={f.to} className="card-solid overflow-hidden flex flex-col card-hover">
-                <div className={`h-24 flex items-center justify-center text-white/90 ${FREE_GRADIENTS[i % 4]}`}>
-                  {f.kind === 'video' ? <PlayCircle size={28} /> : <FileText size={28} />}
-                </div>
+                {f.thumb ? (
+                  <div className="h-24 relative">
+                    <img src={f.thumb} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                    {f.kind === 'video' && <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-white"><PlayCircle size={28} /></span>}
+                  </div>
+                ) : (
+                  <div className={`h-24 flex items-center justify-center text-white/90 ${FREE_GRADIENTS[i % 4]}`}>
+                    {f.kind === 'video' ? <PlayCircle size={28} /> : <FileText size={28} />}
+                  </div>
+                )}
                 <div className="p-4 flex flex-col flex-1">
                   <span className="inline-flex w-fit text-[9px] font-black uppercase tracking-widest bg-game-gold/15 text-[#b8860b] px-2 py-0.5 rounded mb-1.5">Free</span>
                   <p className="font-bold text-slate-900 text-sm leading-tight flex-1">{f.title}</p>

@@ -5,11 +5,11 @@
 
 import { useRef, useState, type ChangeEvent } from 'react';
 import { doc, setDoc } from 'firebase/firestore';
-import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { X, Gift, Check, Loader2, Camera } from 'lucide-react';
-import { db, storage } from '../firebase';
+import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { getInitials } from '../utils';
+import { fileToAvatarDataUrl } from '../lib/image';
 import Select from './Select';
 import {
   getCompletion,
@@ -72,11 +72,9 @@ export default function ProfileCompleteModal({ offerPercent, onClose, onSaved }:
         passingYear: form.passingYear,
         examGoal: form.examGoal,
       };
-      // Upload the profile photo if the student picked one.
+      // Save the profile photo (resized in-browser) straight onto the profile.
       if (avatarFile) {
-        const r = storageRef(storage, `avatars/${user.uid}`);
-        await uploadBytes(r, avatarFile);
-        payload.avatar = await getDownloadURL(r);
+        payload.avatar = await fileToAvatarDataUrl(avatarFile);
       }
       // Start the 7-day offer ONCE, the moment the profile first hits 100%.
       if (willComplete && !student?.offerStartedAt) {
