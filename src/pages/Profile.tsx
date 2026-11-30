@@ -6,11 +6,11 @@
 import { useEffect, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { doc, setDoc } from 'firebase/firestore';
-import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Check, Clock, Camera, Loader2, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { db, storage } from '../firebase';
+import { db } from '../firebase';
 import { getInitials } from '../utils';
+import { fileToAvatarDataUrl } from '../lib/image';
 import ProfileChip from '../components/ProfileChip';
 import Select from '../components/Select';
 import {
@@ -34,9 +34,7 @@ export default function Profile() {
     if (!f || !user) return;
     setUploading(true);
     try {
-      const r = storageRef(storage, `avatars/${user.uid}`);
-      await uploadBytes(r, f);
-      const url = await getDownloadURL(r);
+      const url = await fileToAvatarDataUrl(f);
       await setDoc(doc(db, 'users', user.uid), { avatar: url }, { merge: true });
       await refreshStudent();
     } catch (err) { console.error(err); }

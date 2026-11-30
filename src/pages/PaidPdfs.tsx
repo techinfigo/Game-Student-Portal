@@ -118,7 +118,11 @@ export default function PaidPdfs() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {ownedF.map((p, i) => (
                   <div key={p.id} className="card-solid overflow-hidden flex flex-col">
-                    <div className={`h-28 flex items-center justify-center text-white/90 ${GRADS[i % 4]}`}><FileText size={34} /></div>
+                    {(p.thumbnailUrl || p.thumbnail) ? (
+                      <div className="h-28"><img src={p.thumbnailUrl || p.thumbnail} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" /></div>
+                    ) : (
+                      <div className={`h-28 flex items-center justify-center text-white/90 ${GRADS[i % 4]}`}><FileText size={34} /></div>
+                    )}
                     <div className="p-4 flex flex-col flex-1">
                       <span className="pill-green w-fit !text-[9px] !px-2 !py-0.5 mb-1.5">Owned</span>
                       <p className="font-bold text-slate-900 text-sm leading-tight flex-1">{p.title}</p>

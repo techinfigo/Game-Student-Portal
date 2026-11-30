@@ -10,9 +10,10 @@ import { useAuth } from '../context/AuthContext';
 import { getAll } from '../services/dataService';
 import { FirestorePdf, FirestoreVideoLecture, FirestoreResource } from '../types';
 import ProfileChip from '../components/ProfileChip';
+import { youtubeThumb } from '../lib/image';
 
 type Kind = 'pdf' | 'video' | 'assignment';
-interface Item { id: string; title: string; sub: string; kind: Kind; text: string; to?: string; href?: string; }
+interface Item { id: string; title: string; sub: string; kind: Kind; text: string; to?: string; href?: string; thumb?: string; }
 
 const TABS = ['For my goal', 'PDFs', 'Videos', 'Assignments', 'Strategy', 'All exams'] as const;
 type Tab = typeof TABS[number];
@@ -48,11 +49,11 @@ export default function FreeLibrary() {
       if (!on) return;
       const list: Item[] = [];
       pdfs.filter((p) => p.isFree === true).forEach((p) =>
-        list.push({ id: p.id, title: p.title, sub: `Free PDF · ${p.category || p.examTag || 'Notes'}`, kind: 'pdf', text: `${p.title} ${p.category || ''} ${p.examTag || ''}`.toLowerCase(), to: `/library/${p.id}` }));
+        list.push({ id: p.id, title: p.title, sub: `Free PDF · ${p.category || p.examTag || 'Notes'}`, kind: 'pdf', text: `${p.title} ${p.category || ''} ${p.examTag || ''}`.toLowerCase(), to: `/library/${p.id}`, thumb: p.thumbnailUrl || p.thumbnail }));
       videos.forEach((v) =>
-        list.push({ id: v.id, title: v.title, sub: `Free video · ${v.subtitle || v.tag || 'Lesson'}`, kind: 'video', text: `${v.title} ${v.subtitle || ''} ${v.tag || ''}`.toLowerCase(), href: videoLink(v) }));
+        list.push({ id: v.id, title: v.title, sub: `Free video · ${v.subtitle || v.tag || 'Lesson'}`, kind: 'video', text: `${v.title} ${v.subtitle || ''} ${v.tag || ''}`.toLowerCase(), href: videoLink(v), thumb: v.thumbnailUrl || youtubeThumb(v.videoId, v.youtubeUrl) }));
       resources.forEach((r) =>
-        list.push({ id: r.id, title: r.title, sub: `Free PDF · ${r.category || r.resourceKind || 'Assignment'}`, kind: 'assignment', text: `${r.title} ${r.category || ''} ${r.resourceKind || ''}`.toLowerCase(), href: r.fileOrLink }));
+        list.push({ id: r.id, title: r.title, sub: `Free PDF · ${r.category || r.resourceKind || 'Assignment'}`, kind: 'assignment', text: `${r.title} ${r.category || ''} ${r.resourceKind || ''}`.toLowerCase(), href: r.fileOrLink, thumb: r.image }));
       setItems(list);
       setLoading(false);
     });
@@ -123,7 +124,14 @@ export default function FreeLibrary() {
           {filtered.map((i, idx) => {
             const body = (
               <>
-                <div className={`h-24 flex items-center justify-center text-white/90 ${GRADS[idx % 4]}`}>{i.kind === 'video' ? <PlayCircle size={28} /> : <FileText size={28} />}</div>
+                {i.thumb ? (
+                  <div className="h-24 relative">
+                    <img src={i.thumb} alt="" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                    {i.kind === 'video' && <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-white"><PlayCircle size={28} /></span>}
+                  </div>
+                ) : (
+                  <div className={`h-24 flex items-center justify-center text-white/90 ${GRADS[idx % 4]}`}>{i.kind === 'video' ? <PlayCircle size={28} /> : <FileText size={28} />}</div>
+                )}
                 <div className="p-4 flex flex-col flex-1">
                   <span className="inline-flex w-fit text-[9px] font-black uppercase tracking-widest bg-game-gold/15 text-[#b8860b] px-2 py-0.5 rounded mb-1.5">Free</span>
                   <p className="font-bold text-slate-900 text-sm leading-tight flex-1">{i.title}</p>
