@@ -22,9 +22,8 @@ function RequireAuth({ isAuthenticated, children }: { isAuthenticated: boolean; 
 const Login = lazy(() => import('./pages/Login'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const PdfViewer = lazy(() => import('./pages/PdfViewer'));
-const MyResources = lazy(() => import('./pages/MyResources'));
+const PaidPdfs = lazy(() => import('./pages/PaidPdfs'));
 const FreeLibrary = lazy(() => import('./pages/FreeLibrary'));
-const Orders = lazy(() => import('./pages/Orders'));
 const Profile = lazy(() => import('./pages/Profile'));
 
 // Carry any query string (e.g. ?buy=<pdfId>) through an old-path redirect.
@@ -63,15 +62,16 @@ function AppRoutes() {
             <Route path="/login" element={<Login />} />
 
             <Route path="/" element={<RequireAuth isAuthenticated={isAuthenticated}><Dashboard /></RequireAuth>} />
-            <Route path="/my-resources" element={<RequireAuth isAuthenticated={isAuthenticated}><MyResources /></RequireAuth>} />
+            <Route path="/paid-pdfs" element={<RequireAuth isAuthenticated={isAuthenticated}><PaidPdfs /></RequireAuth>} />
             <Route path="/free" element={<RequireAuth isAuthenticated={isAuthenticated}><FreeLibrary /></RequireAuth>} />
-            <Route path="/orders" element={<RequireAuth isAuthenticated={isAuthenticated}><Orders /></RequireAuth>} />
             <Route path="/profile" element={<RequireAuth isAuthenticated={isAuthenticated}><Profile /></RequireAuth>} />
             <Route path="/library/:id" element={<RequireAuth isAuthenticated={isAuthenticated}><PdfViewer /></RequireAuth>} />
 
             {/* Redirects from the old menus (each thing now lives in one place) */}
-            <Route path="/library" element={<RedirectWithQuery to="/my-resources" />} />
-            <Route path="/purchases" element={<Navigate to="/orders" replace />} />
+            <Route path="/my-resources" element={<RedirectWithQuery to="/paid-pdfs" />} />
+            <Route path="/library" element={<RedirectWithQuery to="/paid-pdfs" />} />
+            <Route path="/purchases" element={<Navigate to="/paid-pdfs" replace />} />
+            <Route path="/orders" element={<Navigate to="/paid-pdfs" replace />} />
             <Route path="/videos" element={<Navigate to="/free" replace />} />
             <Route path="/resources" element={<Navigate to="/free" replace />} />
 

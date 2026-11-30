@@ -2,25 +2,34 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --color-game-teal: #0d5c63;
-  --color-game-teal-dark: #0a464c;
-  --color-game-gold: #d4af37;
+  /* GAME brand — matched to the FINAL dashboard mockups */
+  --color-game-teal: #0f3a33;        /* primary dark green */
+  --color-game-teal-dark: #0a2a25;   /* darker green */
+  --color-game-gold: #e8b93a;        /* warm gold used for CTAs / highlights */
+  --color-forest: #103029;           /* destination cards */
+  --color-forest-deep: #0a211d;      /* sidebar */
+  --color-forest-card: #12332c;      /* card gradient start */
+  --color-cream: #fdf7e9;            /* locked offer banner fill */
+  --color-cream-border: #e9cf8c;     /* locked offer dashed border */
+  --color-canvas: #eef2f0;           /* page background */
+  --color-badge-green-bg: #e4f3ea;
+  --color-badge-green-tx: #2e8b57;
   --color-dark-slate: #0f172a;
   --color-body-slate: #475569;
 }
 
 @layer base {
   body {
-    @apply bg-slate-50 text-body-slate font-sans antialiased;
+    @apply bg-canvas text-body-slate font-sans antialiased;
   }
-  
   h1, h2, h3, h4, h5, h6 {
     @apply text-dark-slate font-bold tracking-tight;
   }
 }
 
+/* Light cards (white) */
 .card-solid {
-  @apply bg-white border border-slate-200 rounded-xl shadow-sm transition-all duration-200;
+  @apply bg-white border border-slate-200/80 rounded-2xl shadow-sm transition-all duration-200;
 }
 
 .card-hover {
@@ -28,15 +37,29 @@
 }
 
 .btn-primary {
-  @apply bg-game-teal text-white px-5 py-2.5 rounded-lg font-bold text-sm tracking-wide transition-all hover:bg-game-teal-dark active:scale-[0.98] disabled:opacity-50;
+  @apply bg-game-teal text-white px-5 py-2.5 rounded-xl font-bold text-sm tracking-wide transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-50;
 }
 
 .btn-secondary {
-  @apply bg-white text-slate-700 border border-slate-200 px-5 py-2.5 rounded-lg font-bold text-sm tracking-wide transition-all hover:bg-slate-50 active:scale-[0.98];
+  @apply bg-white text-slate-700 border border-slate-200 px-5 py-2.5 rounded-xl font-bold text-sm tracking-wide transition-all hover:bg-slate-50 active:scale-[0.98];
+}
+
+/* Dark pill button (inside destination cards) */
+.btn-dark {
+  @apply w-full bg-[#0a211d] text-white font-black text-sm py-3 rounded-xl flex items-center justify-center gap-2 hover:brightness-125 transition-all;
+}
+
+/* Gold pill button */
+.btn-gold {
+  @apply w-full bg-game-gold text-[#0f2e29] font-black text-sm py-3 rounded-xl flex items-center justify-center gap-2 hover:brightness-105 transition-all;
 }
 
 .label-caps {
   @apply text-[10px] uppercase font-black tracking-[0.15em] text-slate-400;
+}
+
+.pill-green {
+  @apply inline-flex items-center gap-1.5 text-[11px] font-black bg-badge-green-bg text-badge-green-tx px-2.5 py-1 rounded-full;
 }
 
 /* Profile form field input + read-only value */
@@ -47,4 +70,3 @@
 .v {
   @apply text-sm font-bold text-slate-900;
 }
-

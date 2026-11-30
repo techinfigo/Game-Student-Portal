@@ -3,11 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { doc, setDoc } from 'firebase/firestore';
-import { X, Gift, Check, Loader2 } from 'lucide-react';
-import { db } from '../firebase';
+import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { X, Gift, Check, Loader2, Camera } from 'lucide-react';
+import { db, storage } from '../firebase';
 import { useAuth } from '../context/AuthContext';
+import { getInitials } from '../utils';
 import {
   getCompletion,
   EDUCATION_OPTIONS,
@@ -33,6 +35,16 @@ export default function ProfileCompleteModal({ offerPercent, onClose, onSaved }:
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string>(student?.avatar || '');
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const onPickPhoto = (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setAvatarFile(f);
+    setAvatarPreview(URL.createObjectURL(f));
+  };
 
   const phone = student?.phoneNumber || '';
   // Live completion preview as the student fills the chips.
@@ -59,6 +71,12 @@ export default function ProfileCompleteModal({ offerPercent, onClose, onSaved }:
         passingYear: form.passingYear,
         examGoal: form.examGoal,
       };
+      // Upload the profile photo if the student picked one.
+      if (avatarFile) {
+        const r = storageRef(storage, `avatars/${user.uid}`);
+        await uploadBytes(r, avatarFile);
+        payload.avatar = await getDownloadURL(r);
+      }
       // Start the 7-day offer ONCE, the moment the profile first hits 100%.
       if (willComplete && !student?.offerStartedAt) {
         payload.offerStartedAt = Date.now();
@@ -102,13 +120,24 @@ export default function ProfileCompleteModal({ offerPercent, onClose, onSaved }:
         {/* Right panel = the form */}
         <div className="flex-1 p-6 sm:p-7 overflow-y-auto">
           <div className="flex items-start justify-between mb-4">
-            <div>
-              <h4 className="text-lg font-black text-slate-900">Tell us about you</h4>
-              <p className="text-xs text-slate-500 mt-0.5">
-                <b className="text-game-teal">{preview.percent}% complete</b> · {preview.missing.length === 0 ? 'all set!' : `${preview.missing.length} more to unlock the offer`}
-              </p>
+            <div className="flex items-center gap-3.5">
+              {/* Profile photo */}
+              <div className="relative shrink-0">
+                <div className="w-14 h-14 rounded-full ring-2 ring-game-gold overflow-hidden flex items-center justify-center bg-game-teal/10 text-game-teal font-black text-xl">
+                  {avatarPreview ? <img src={avatarPreview} alt="" className="w-full h-full object-cover" /> : (form.name ? getInitials(form.name) : 'S')}
+                </div>
+                <button type="button" onClick={() => fileInput.current?.click()} aria-label="Add photo"
+                  className="absolute -bottom-1 -right-1 bg-[#0f2e29] text-white p-1.5 rounded-full border-2 border-white hover:brightness-125"><Camera size={12} /></button>
+                <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={onPickPhoto} />
+              </div>
+              <div>
+                <h4 className="text-lg font-black text-slate-900">Tell us about you</h4>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  <b className="text-game-teal">{preview.percent}% complete</b> · {preview.missing.length === 0 ? 'all set!' : `${preview.missing.length} more to unlock the offer`}
+                </p>
+              </div>
             </div>
-            <button onClick={onClose} aria-label="Close" className="text-slate-400 hover:text-slate-700 p-1"><X size={20} /></button>
+            <button onClick={onClose} aria-label="Close" className="text-slate-400 hover:text-slate-700 p-1 shrink-0"><X size={20} /></button>
           </div>
 
           {/* Progress bar */}
