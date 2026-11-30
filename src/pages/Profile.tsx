@@ -3,12 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { doc, setDoc } from 'firebase/firestore';
+import { ref as storageRef, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { Check, Clock, Camera, Loader2, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { db } from '../firebase';
+import { db, storage } from '../firebase';
 import { getInitials } from '../utils';
 import ProfileChip from '../components/ProfileChip';
 import {
@@ -23,7 +24,23 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
+  const [uploading, setUploading] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({ name: '', email: '', education: '', branch: '', passingYear: '', examGoal: '', alsoInterested: [] as string[] });
+
+  const onPickPhoto = async (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f || !user) return;
+    setUploading(true);
+    try {
+      const r = storageRef(storage, `avatars/${user.uid}`);
+      await uploadBytes(r, f);
+      const url = await getDownloadURL(r);
+      await setDoc(doc(db, 'users', user.uid), { avatar: url }, { merge: true });
+      await refreshStudent();
+    } catch (err) { console.error(err); }
+    finally { setUploading(false); }
+  };
 
   useEffect(() => {
     if (!student) return;
@@ -80,8 +97,13 @@ export default function Profile() {
         <div className="space-y-5">
           <div className="card-solid p-6 flex flex-col items-center text-center">
             <div className="relative">
-              <div className="w-24 h-24 rounded-full ring-4 ring-game-gold flex items-center justify-center bg-game-teal/10 text-game-teal font-black text-4xl">{student?.name ? getInitials(student.name) : 'S'}</div>
-              <button className="absolute bottom-0 right-0 bg-[#0f2e29] text-white p-1.5 rounded-full border-2 border-white" aria-label="Change photo"><Camera size={13} /></button>
+              <div className="w-24 h-24 rounded-full ring-4 ring-game-gold overflow-hidden flex items-center justify-center bg-game-teal/10 text-game-teal font-black text-4xl">
+                {student?.avatar ? <img src={student.avatar} alt="" className="w-full h-full object-cover" /> : (student?.name ? getInitials(student.name) : 'S')}
+              </div>
+              <button onClick={() => fileInput.current?.click()} disabled={uploading} className="absolute bottom-0 right-0 bg-[#0f2e29] text-white p-1.5 rounded-full border-2 border-white hover:brightness-125 disabled:opacity-60" aria-label="Change photo">
+                {uploading ? <Loader2 size={13} className="animate-spin" /> : <Camera size={13} />}
+              </button>
+              <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={onPickPhoto} />
             </div>
             <p className="mt-3 font-black text-slate-900 text-lg">{student?.name || 'Student'}</p>
             <p className="text-xs text-slate-400 font-bold">{sub}</p>
