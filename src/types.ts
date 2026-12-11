@@ -83,7 +83,8 @@ export interface FirestoreAnnouncement {
 }
 
 export interface FirestoreSiteSettings {
-  classplusPortalLink?: string; // GAME Live App (Classplus)
+  gameLiveAppLink?: string; // GAME Live App (Play Store / our platform)
+  classplusPortalLink?: string; // legacy ClassPlus portal (no longer used for the Live App button)
   testSeriesPortalLink?: string; // GAME Test Series Portal
   offerPercent?: number; // first-purchase discount %, GAME to confirm (default 15)
   offerCouponCode?: string; // code the student applies at checkout on the Live App
