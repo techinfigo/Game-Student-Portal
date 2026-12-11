@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { FileText, Lock, ExternalLink } from 'lucide-react';
+import { FileText, Lock, ExternalLink, CheckCircle2, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getAll, getWhere } from '../services/dataService';
 import { FirestorePdf, FirestorePurchase } from '../types';
@@ -43,6 +43,7 @@ export default function PaidPdfs() {
   const [loading, setLoading] = useState(true);
   const [chip, setChip] = useState<Chip>('All');
   const [buyTarget, setBuyTarget] = useState<PdfDoc | null>(null);
+  const [paidTitle, setPaidTitle] = useState<string | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const [autoBuyDone, setAutoBuyDone] = useState(false);
 
@@ -81,6 +82,8 @@ export default function PaidPdfs() {
 
   const onBuyResult = (status: BuyStatus) => {
     if (buyTarget && (status === 'paid' || status === 'already_owned')) setExtraOwned((prev) => new Set(prev).add(buyTarget.id));
+    // Show a thank-you confirmation after a successful payment.
+    if (buyTarget && status === 'paid') setPaidTitle(buyTarget.title);
     setBuyTarget(null);
   };
 
@@ -170,6 +173,26 @@ export default function PaidPdfs() {
       )}
 
       {buyTarget && <BuyModal pdf={{ id: buyTarget.id, title: buyTarget.title, price: buyTarget.price }} onClose={() => setBuyTarget(null)} onResult={onBuyResult} />}
+
+      {/* Thank-you confirmation after a successful payment */}
+      {paidTitle && (
+        <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" onClick={() => setPaidTitle(null)}>
+          <div className="relative bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-7 text-center shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => setPaidTitle(null)} aria-label="Close" className="absolute right-4 top-4 text-slate-300 hover:text-slate-600"><X size={20} /></button>
+            <div className="w-16 h-16 rounded-full bg-game-teal/10 text-game-teal flex items-center justify-center mx-auto mb-4">
+              <CheckCircle2 size={34} />
+            </div>
+            <h3 className="text-xl font-black text-slate-900">Payment successful 🎉</h3>
+            <p className="text-sm text-slate-500 mt-2">Thank you! <span className="font-bold text-slate-700">{paidTitle}</span> is now unlocked and saved in your library.</p>
+            <button
+              onClick={() => setPaidTitle(null)}
+              className="mt-6 w-full bg-game-gold text-[#0f2e29] font-black text-sm py-3 rounded-xl hover:brightness-105 transition-all"
+            >
+              View in My Downloads
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
