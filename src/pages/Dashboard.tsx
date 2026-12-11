@@ -115,10 +115,10 @@ export default function Dashboard() {
         />
         <DestinationCard
           icon={<ClipboardCheck size={22} />} iconGold={false}
-          title="Test Series" opensIn="Opens in the Test Series Portal"
+          title="Test Series" opensIn="Opens the Test Series page"
           items={SAMPLE_TESTS} ownedCount={1} total={1}
           emptyLabel="Explore test series" emptyHref={settings.testSeriesLink}
-          doneLabel="Open Test Series Portal" doneHref={settings.testSeriesLink} external
+          doneLabel="Open Test Series page" doneHref={settings.testSeriesLink} external
         />
         <DestinationCard
           icon={<FileText size={22} />} iconGold

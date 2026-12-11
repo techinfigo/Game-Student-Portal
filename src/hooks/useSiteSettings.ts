@@ -17,8 +17,9 @@ export interface SiteSettings {
 const DEFAULTS: SiteSettings = {
   // GAME Live App on the Play Store — replaces the old ClassPlus portal link.
   liveAppLink: 'https://play.google.com/store/apps/details?id=co.penny.wpsvp',
-  // Vijeta Test Series store — replaces the old ClassPlus portal link.
-  testSeriesLink: 'https://wpsvp.courses.store',
+  // The Test Series card opens the Test Series page on our own website,
+  // not a third-party portal.
+  testSeriesLink: 'https://www.gameacademy.in/test-series',
   offerPercent: 15, // placeholder — GAME to confirm
   offerCouponCode: '',
 };
