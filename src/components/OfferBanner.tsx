@@ -41,7 +41,7 @@ export default function OfferBanner({ offerPercent, liveAppLink, onComplete }: P
         <div className="flex items-start gap-4">
           <div className="bg-game-gold text-[#0f2e29] p-3 rounded-2xl shrink-0"><Gift size={22} /></div>
           <div>
-            <h3 className="text-lg font-black text-white">{offerPercent}% OFF unlocked on every paid course</h3>
+            <h3 className="text-lg font-black text-white"><span className="text-game-gold">{offerPercent}% OFF</span> unlocked on every paid course</h3>
             <p className="text-sm text-white/65 mt-1 max-w-lg">Applied automatically at checkout on the GAME Live App. Valid for 7 days from profile completion.</p>
           </div>
         </div>
@@ -67,7 +67,7 @@ export default function OfferBanner({ offerPercent, liveAppLink, onComplete }: P
         <div className="flex-1 min-w-0">
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
             <div>
-              <h3 className="text-lg font-black text-slate-900">Complete your profile · Unlock {offerPercent}% OFF on paid courses</h3>
+              <h3 className="text-lg font-black text-slate-900">Complete your profile · Unlock <span className="inline-block bg-game-gold text-slate-900 px-1.5 rounded-md">{offerPercent}% OFF</span> on paid courses</h3>
               <p className="text-sm text-slate-500 mt-1 max-w-xl">Takes under 1 minute. Your offer starts the moment you reach 100% and stays active for 7 days. Free study material for your exam is unlocked too.</p>
             </div>
             <div className="flex items-center gap-4 shrink-0">

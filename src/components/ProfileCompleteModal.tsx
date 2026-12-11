@@ -105,7 +105,7 @@ export default function ProfileCompleteModal({ offerPercent, onClose, onSaved }:
               <Gift size={12} /> {7}-day offer
             </span>
             <h3 className="text-2xl font-black mt-4 leading-tight">
-              Complete your profile.<br />Get <span className="text-game-gold">{offerPercent}% OFF</span> instantly.
+              Complete your profile.<br />Get <span className="inline-block bg-game-gold text-slate-900 px-2 py-0.5 rounded-lg">{offerPercent}% OFF</span> instantly.
             </h3>
           </div>
           <ul className="space-y-3 mt-6 text-sm text-white/85">
