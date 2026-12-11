@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { doc, setDoc } from 'firebase/firestore';
-import { Check, Clock, Camera, Loader2, ShieldCheck } from 'lucide-react';
+import { Check, Clock, Camera, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { db } from '../firebase';
 import { getInitials } from '../utils';
@@ -172,10 +172,6 @@ export default function Profile() {
             </div>
           </div>
 
-          <div className="card-solid p-6 flex items-center justify-between">
-            <div className="flex items-center gap-3"><ShieldCheck size={20} className="text-game-teal" /><div><h4 className="font-black text-slate-900 text-sm">Security PIN</h4><p className="text-[11px] text-slate-400 font-bold">Required for PDF downloads</p></div></div>
-            <button className="btn-secondary !py-1.5 !px-4 !text-xs !rounded-full">Change PIN</button>
-          </div>
         </div>
       </div>
 
