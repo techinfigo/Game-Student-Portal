@@ -95,7 +95,9 @@ export default function Sidebar() {
         <div className="bg-white/5 rounded-2xl p-4">
           <p className="text-sm font-black text-white">Need help?</p>
           <p className="text-[11px] text-white/45 font-medium mt-1 leading-relaxed">
-            Call 9027615394 ·<br />6396293329<br />www.gameacademy.in
+            Call <a href="tel:9027615394" className="hover:text-white">9027615394</a> · <a href="tel:7668518602" className="hover:text-white">7668518602</a><br />
+            <a href="mailto:info@gameacademy.in" className="hover:text-white">info@gameacademy.in</a><br />
+            www.gameacademy.in
           </p>
         </div>
       </div>
