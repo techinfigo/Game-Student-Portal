@@ -17,7 +17,8 @@ export interface SiteSettings {
 const DEFAULTS: SiteSettings = {
   // GAME Live App on the Play Store — replaces the old ClassPlus portal link.
   liveAppLink: 'https://play.google.com/store/apps/details?id=co.penny.wpsvp',
-  testSeriesLink: 'https://web.classplusapp.com/login',
+  // Vijeta Test Series store — replaces the old ClassPlus portal link.
+  testSeriesLink: 'https://wpsvp.courses.store',
   offerPercent: 15, // placeholder — GAME to confirm
   offerCouponCode: '',
 };
@@ -30,7 +31,7 @@ export function useSiteSettings(): SiteSettings {
       if (!on || !data) return;
       setSettings({
         liveAppLink: data.gameLiveAppLink || DEFAULTS.liveAppLink,
-        testSeriesLink: data.testSeriesPortalLink || data.classplusPortalLink || DEFAULTS.testSeriesLink,
+        testSeriesLink: data.testSeriesPortalLink || DEFAULTS.testSeriesLink,
         offerPercent: typeof data.offerPercent === 'number' && data.offerPercent > 0 ? data.offerPercent : DEFAULTS.offerPercent,
         offerCouponCode: data.offerCouponCode || DEFAULTS.offerCouponCode,
       });
