@@ -29,8 +29,6 @@ export default function OfferBanner({ offerPercent, onComplete }: Props) {
     return () => clearInterval(t);
   }, [offer.state]);
 
-  if (offer.state === 'expired') return null;
-
   // ===== Unlocked: dark teal banner + countdown =====
   if (offer.state === 'active') {
     const waMsg = [
@@ -60,14 +58,16 @@ export default function OfferBanner({ offerPercent, onComplete }: Props) {
           <div className="bg-game-gold text-[#0f2e29] p-3 rounded-2xl shrink-0"><Gift size={22} /></div>
           <div>
             <h3 className="text-lg font-black text-white"><span className="text-game-gold">{offerPercent}% OFF</span> unlocked on every paid course</h3>
-            <p className="text-sm text-white/65 mt-1 max-w-lg">Applied automatically at checkout on the GAME Live App. Valid for 7 days from profile completion.</p>
+            <p className="text-sm text-white/65 mt-1 max-w-lg">Tap “Claim {offerPercent}% offer” to send us your details on WhatsApp{offer.msLeft > 0 ? ' — hurry, your offer is live for the next few days.' : ' and our team will apply your discount.'}</p>
           </div>
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center gap-5 shrink-0">
-          <div>
-            <p className="text-[9px] font-black uppercase tracking-widest text-white/40 mb-1.5">Offer ends in</p>
-            <div className="flex items-center gap-3">{box(offer.days, 'Days')}{box(offer.hours, 'Hrs')}{box(offer.minutes, 'Min')}</div>
-          </div>
+          {offer.msLeft > 0 && (
+            <div>
+              <p className="text-[9px] font-black uppercase tracking-widest text-white/40 mb-1.5">Offer ends in</p>
+              <div className="flex items-center gap-3">{box(offer.days, 'Days')}{box(offer.hours, 'Hrs')}{box(offer.minutes, 'Min')}</div>
+            </div>
+          )}
           <div className="flex items-stretch gap-2.5">
             <a href={waUrl} target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-game-gold text-[#0f2e29] px-5 py-3 rounded-xl font-black text-sm hover:brightness-105 transition-all whitespace-nowrap">

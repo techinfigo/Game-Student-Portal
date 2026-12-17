@@ -75,15 +75,20 @@ export interface Offer {
 // `now` is injectable so a ticking component can pass Date.now() each second.
 export function getOffer(student: StudentProfile | null, now: number = Date.now()): Offer {
   const complete = getCompletion(student).isComplete;
-  const startedAt = student?.offerStartedAt;
-  if (!complete || !startedAt) {
+  // Not complete yet → locked (show the "complete your profile" banner).
+  if (!complete) {
     return { state: 'locked', endsAt: null, msLeft: 0, days: 0, hours: 0, minutes: 0 };
   }
-  const endsAt = startedAt + OFFER_DAYS * DAY_MS;
-  const msLeft = endsAt - now;
-  if (msLeft <= 0) {
-    return { state: 'expired', endsAt, msLeft: 0, days: 0, hours: 0, minutes: 0 };
+  // Profile is 100% complete → the offer is available. If we have a start
+  // time, show the 7-day countdown; once it runs out (or if no start time was
+  // ever recorded) the offer stays available, just without a timer, so a
+  // completed student can always claim it.
+  const startedAt = student?.offerStartedAt;
+  if (!startedAt) {
+    return { state: 'active', endsAt: null, msLeft: 0, days: 0, hours: 0, minutes: 0 };
   }
+  const endsAt = startedAt + OFFER_DAYS * DAY_MS;
+  const msLeft = Math.max(0, endsAt - now);
   return {
     state: 'active',
     endsAt,
