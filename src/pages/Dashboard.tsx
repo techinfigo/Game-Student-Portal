@@ -91,7 +91,7 @@ export default function Dashboard() {
         <ProfileChip />
       </div>
 
-      <OfferBanner offerPercent={settings.offerPercent} liveAppLink={settings.liveAppLink} onComplete={() => setShowModal(true)} />
+      <OfferBanner offerPercent={settings.offerPercent} onComplete={() => setShowModal(true)} />
 
       {/* Three destination cards */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">

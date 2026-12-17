@@ -4,17 +4,20 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Gift, ExternalLink, Check } from 'lucide-react';
+import { Gift, Check, MessageCircle, Phone } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getCompletion, getOffer, PROFILE_FIELDS } from '../lib/offer';
 
+// Official GAME Academy contact — WhatsApp claim + call fallback.
+const OFFICIAL_WHATSAPP = '919027615394'; // +91 90276 15394
+const OFFICIAL_CALL = '9027615394';
+
 interface Props {
   offerPercent: number;
-  liveAppLink: string;
   onComplete: () => void;
 }
 
-export default function OfferBanner({ offerPercent, liveAppLink, onComplete }: Props) {
+export default function OfferBanner({ offerPercent, onComplete }: Props) {
   const { student } = useAuth();
   const [now, setNow] = useState(Date.now());
   const completion = getCompletion(student);
@@ -30,6 +33,21 @@ export default function OfferBanner({ offerPercent, liveAppLink, onComplete }: P
 
   // ===== Unlocked: dark teal banner + countdown =====
   if (offer.state === 'active') {
+    const waMsg = [
+      `Hi GAME Academy, I have completed my profile on the student portal and I'd like to claim my ${offerPercent}% OFF on courses.`,
+      '',
+      'My details:',
+      `• Name: ${student?.name || '-'}`,
+      `• Mobile: ${student?.phoneNumber || '-'}`,
+      `• Education: ${student?.education || '-'}`,
+      `• Branch: ${student?.branch || '-'}`,
+      `• Exam goal: ${student?.examGoal || '-'}`,
+      ...(student?.email ? [`• Email: ${student.email}`] : []),
+      ...(student?.passingYear ? [`• Passing year: ${student.passingYear}`] : []),
+      '',
+      'Please help me apply the offer. Thank you!',
+    ].join('\n');
+    const waUrl = `https://wa.me/${OFFICIAL_WHATSAPP}?text=${encodeURIComponent(waMsg)}`;
     const box = (v: number, l: string) => (
       <div className="text-center min-w-[42px]">
         <div className="text-2xl font-black text-white tabular-nums leading-none">{String(v).padStart(2, '0')}</div>
@@ -45,15 +63,21 @@ export default function OfferBanner({ offerPercent, liveAppLink, onComplete }: P
             <p className="text-sm text-white/65 mt-1 max-w-lg">Applied automatically at checkout on the GAME Live App. Valid for 7 days from profile completion.</p>
           </div>
         </div>
-        <div className="flex items-center gap-5 shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-5 shrink-0">
           <div>
             <p className="text-[9px] font-black uppercase tracking-widest text-white/40 mb-1.5">Offer ends in</p>
             <div className="flex items-center gap-3">{box(offer.days, 'Days')}{box(offer.hours, 'Hrs')}{box(offer.minutes, 'Min')}</div>
           </div>
-          <a href={liveAppLink} target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-game-gold text-[#0f2e29] px-5 py-3 rounded-xl font-black text-sm hover:brightness-105 transition-all">
-            Use offer now <ExternalLink size={15} />
-          </a>
+          <div className="flex items-stretch gap-2.5">
+            <a href={waUrl} target="_blank" rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 bg-game-gold text-[#0f2e29] px-5 py-3 rounded-xl font-black text-sm hover:brightness-105 transition-all whitespace-nowrap">
+              Claim {offerPercent}% offer <MessageCircle size={16} />
+            </a>
+            <a href={`tel:${OFFICIAL_CALL}`}
+              className="inline-flex items-center justify-center gap-2 bg-white/10 text-white border border-white/20 px-4 py-3 rounded-xl font-black text-sm hover:bg-white/15 transition-all whitespace-nowrap">
+              <Phone size={15} /> Call
+            </a>
+          </div>
         </div>
       </div>
     );
