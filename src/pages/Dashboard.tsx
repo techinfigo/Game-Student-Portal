@@ -32,17 +32,6 @@ const FREE_GRADIENTS = [
   'bg-gradient-to-br from-[#122a26] to-[#0a1b18]',
 ];
 
-// DEMO placeholders for the Courses & Test Series cards — these purchases live
-// on the GAME Live App / Test Series Portal and will come from that integration
-// (one student ID). Shown so the dashboard matches the mockup until then.
-const SAMPLE_COURSES = [
-  { title: 'Excellence Course (Civil)', sub: 'Enrolled · Live + recorded' },
-  { title: 'Final Strike GATE 2027', sub: 'Enrolled · Crash course' },
-];
-const SAMPLE_TESTS = [
-  { title: 'GATE 2027 Test Series', sub: 'Purchased · sample name' },
-];
-
 export default function Dashboard() {
   const { student, user } = useAuth();
   const settings = useSiteSettings();
@@ -109,14 +98,16 @@ export default function Dashboard() {
         <DestinationCard
           icon={<PlayCircle size={22} />} iconGold={false}
           title="Courses" opensIn="Opens in the GAME Live App"
-          items={SAMPLE_COURSES} ownedCount={2} total={2}
+          items={[]} ownedCount={0} total={0} unmanaged
+          note="Any course you buy opens in the GAME Live App, signed in with your GAME account. Tap below to open it."
           emptyLabel="Explore courses" emptyHref={settings.liveAppLink}
-          doneLabel="Continue on Live App" doneHref={settings.liveAppLink} external
+          doneLabel="Open GAME Live App" doneHref={settings.liveAppLink} external
         />
         <DestinationCard
           icon={<ClipboardCheck size={22} />} iconGold={false}
           title="Test Series" opensIn="Opens the Test Series page"
-          items={SAMPLE_TESTS} ownedCount={1} total={1}
+          items={[]} ownedCount={0} total={0} unmanaged
+          note="Your test series opens on the GAME Test Series page. Tap below to go there."
           emptyLabel="Explore test series" emptyHref={settings.testSeriesLink}
           doneLabel="Open Test Series page" doneHref={settings.testSeriesLink} external
         />
@@ -181,17 +172,22 @@ function DestinationCard(props: {
   items: CardItem[]; ownedCount: number; total: number;
   emptyLabel: string; emptyHref?: string; emptyTo?: string;
   doneLabel: string; doneHref?: string; doneTo?: string; external?: boolean;
+  unmanaged?: boolean; note?: string;
 }) {
   const purchased = props.ownedCount > 0;
+  // For "unmanaged" destinations (Courses, Test Series) the portal can't see the
+  // student's purchases — they live in the GAME Live App / Test Series Portal —
+  // so we never claim a count and always show the "open" button.
+  const useDone = props.unmanaged || purchased;
   const Btn = () => {
-    const label = purchased ? props.doneLabel : props.emptyLabel;
-    const cls = purchased ? 'btn-dark' : 'btn-gold';
+    const label = useDone ? props.doneLabel : props.emptyLabel;
+    const cls = useDone ? 'btn-dark' : 'btn-gold';
     const icon = props.external ? <ExternalLink size={15} /> : <ArrowRight size={15} />;
     const content = <>{label} {icon}</>;
-    if (purchased ? props.doneTo : props.emptyTo) {
-      return <Link to={(purchased ? props.doneTo : props.emptyTo)!} className={cls}>{content}</Link>;
+    if (useDone ? props.doneTo : props.emptyTo) {
+      return <Link to={(useDone ? props.doneTo : props.emptyTo)!} className={cls}>{content}</Link>;
     }
-    return <a href={purchased ? props.doneHref : props.emptyHref} target="_blank" rel="noopener noreferrer" className={cls}>{content}</a>;
+    return <a href={useDone ? props.doneHref : props.emptyHref} target="_blank" rel="noopener noreferrer" className={cls}>{content}</a>;
   };
 
   return (
@@ -204,24 +200,32 @@ function DestinationCard(props: {
         </div>
       </div>
 
-      {purchased ? (
+      {props.unmanaged ? null : purchased ? (
         <span className="pill-green w-fit mb-4">{props.ownedCount} purchased</span>
       ) : (
         <span className="inline-flex w-fit items-center gap-1.5 text-[11px] font-black bg-slate-100 text-slate-400 px-2.5 py-1 rounded-full mb-4">Not purchased yet</span>
       )}
 
       <div className="flex-1 space-y-2.5">
-        {props.items.map((it, i) => (
-          <div key={i} className="flex items-center gap-2 border border-slate-200 rounded-xl px-4 py-3">
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-bold text-slate-900 truncate">{it.title}</p>
-              <p className="text-[11px] text-slate-400 font-medium mt-0.5">{it.sub}</p>
-            </div>
-            <Check size={16} strokeWidth={3} className="text-green-600 shrink-0" />
-          </div>
-        ))}
-        {purchased && props.total > props.items.length && (
-          <p className="text-[12px] font-black text-game-teal pt-1">+ {props.total - props.items.length} more</p>
+        {props.unmanaged ? (
+          <p className="text-sm text-slate-500 font-medium leading-relaxed">{props.note}</p>
+        ) : props.items.length > 0 ? (
+          <>
+            {props.items.map((it, i) => (
+              <div key={i} className="flex items-center gap-2 border border-slate-200 rounded-xl px-4 py-3">
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-bold text-slate-900 truncate">{it.title}</p>
+                  <p className="text-[11px] text-slate-400 font-medium mt-0.5">{it.sub}</p>
+                </div>
+                <Check size={16} strokeWidth={3} className="text-green-600 shrink-0" />
+              </div>
+            ))}
+            {purchased && props.total > props.items.length && (
+              <p className="text-[12px] font-black text-game-teal pt-1">+ {props.total - props.items.length} more</p>
+            )}
+          </>
+        ) : (
+          <p className="text-sm text-slate-500 font-medium leading-relaxed">You haven&apos;t bought any paid PDFs yet. Browse the store to get started.</p>
         )}
       </div>
 
