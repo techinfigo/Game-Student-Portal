@@ -45,7 +45,7 @@ export default function Sidebar() {
   };
 
   return (
-    <div className="hidden lg:flex flex-col w-64 bg-forest-deep h-screen sticky top-0">
+    <div className="hidden lg:flex flex-col w-64 bg-[#0f1115] h-screen sticky top-0">
       {/* Logo */}
       <div className="px-6 pt-6 pb-4">
         <a href={websiteUrl} aria-label="GAME Academy home" className="flex items-center gap-2.5">
