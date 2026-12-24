@@ -21,10 +21,10 @@ const CHIPS = ['All', 'Notes', 'Formula Sheets', 'Question Banks'] as const;
 type Chip = typeof CHIPS[number];
 
 const GRADS = [
-  'bg-gradient-to-br from-[#1b4d44] to-[#0f3a33]',
-  'bg-gradient-to-br from-[#e8b93a] to-[#c9972a]',
-  'bg-gradient-to-br from-[#1e5a50] to-[#14433b]',
-  'bg-gradient-to-br from-[#122a26] to-[#0a1b18]',
+  'bg-gradient-to-br from-[#054a4f] to-[#054a4f]',
+  'bg-gradient-to-br from-[#f2c537] to-[#f2c537]',
+  'bg-gradient-to-br from-[#075d63] to-[#054a4f]',
+  'bg-gradient-to-br from-[#054a4f] to-[#054a4f]',
 ];
 
 function kindOf(p: PdfDoc): Chip {
@@ -104,7 +104,7 @@ export default function PaidPdfs() {
       <div className="flex flex-wrap gap-2">
         {CHIPS.map((c) => (
           <button key={c} onClick={() => setChip(c)}
-            className={`px-4 py-2 rounded-xl text-xs font-black transition-all ${chip === c ? 'bg-[#0f2e29] text-white' : 'bg-white text-slate-500 border border-slate-200 hover:border-slate-300'}`}>{c}</button>
+            className={`px-4 py-2 rounded-xl text-xs font-black transition-all ${chip === c ? 'bg-[#054a4f] text-white' : 'bg-white text-slate-500 border border-slate-200 hover:border-slate-300'}`}>{c}</button>
         ))}
       </div>
 
@@ -154,7 +154,7 @@ export default function PaidPdfs() {
                           <div className="absolute inset-0 bg-black/20" />
                         </>
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-[#2a3b38] to-[#1c2a27] flex items-center justify-center text-white/40"><FileText size={34} /></div>
+                        <div className="w-full h-full bg-gradient-to-br from-[#054a4f] to-[#054a4f] flex items-center justify-center text-white/40"><FileText size={34} /></div>
                       )}
                       <span className="absolute top-2.5 left-2.5 text-[9px] font-black uppercase tracking-widest bg-white/90 text-slate-500 px-2 py-0.5 rounded shadow-sm">Not purchased</span>
                       <span className="absolute top-2.5 right-2.5 bg-black/50 text-white p-1 rounded-md"><Lock size={12} /></span>
@@ -186,7 +186,7 @@ export default function PaidPdfs() {
             <p className="text-sm text-slate-500 mt-2">Thank you! <span className="font-bold text-slate-700">{paidTitle}</span> is now unlocked and saved in your library.</p>
             <button
               onClick={() => setPaidTitle(null)}
-              className="mt-6 w-full bg-game-gold text-[#0f2e29] font-black text-sm py-3 rounded-xl hover:brightness-105 transition-all"
+              className="mt-6 w-full bg-game-gold text-[#054a4f] font-black text-sm py-3 rounded-xl hover:brightness-105 transition-all"
             >
               View in My Downloads
             </button>

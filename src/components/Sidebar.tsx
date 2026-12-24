@@ -73,7 +73,7 @@ export default function Sidebar() {
             className={({ isActive }) =>
               `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
                 isActive
-                  ? 'bg-game-gold text-[#0f2e29] font-black shadow-md shadow-black/20'
+                  ? 'bg-game-gold text-[#054a4f] font-black shadow-md shadow-black/20'
                   : 'text-white/55 hover:bg-white/5 hover:text-white font-bold'
               }`
             }

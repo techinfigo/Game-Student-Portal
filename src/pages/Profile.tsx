@@ -77,7 +77,7 @@ export default function Profile() {
 
   const toggleInterest = (g: string) =>
     setForm((f) => ({ ...f, alsoInterested: f.alsoInterested.includes(g) ? f.alsoInterested.filter((x) => x !== g) : [...f.alsoInterested, g] }));
-  const chip = (active: boolean) => `px-3.5 py-2 rounded-xl text-sm font-bold border transition-all ${active ? 'bg-[#0f2e29] text-white border-[#0f2e29]' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'}`;
+  const chip = (active: boolean) => `px-3.5 py-2 rounded-xl text-sm font-bold border transition-all ${active ? 'bg-[#054a4f] text-white border-[#054a4f]' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'}`;
   const val = (v?: string) => v && v.trim() ? v : '—';
   const sub = `Student${student?.branch ? ` · ${student.branch.replace(/ Engineering$/, '')}` : ''}${student?.examGoal ? ` · ${student.examGoal}` : ''}`;
 
@@ -99,7 +99,7 @@ export default function Profile() {
               <div className="w-24 h-24 rounded-full ring-4 ring-game-gold overflow-hidden flex items-center justify-center bg-game-teal/10 text-game-teal font-black text-4xl">
                 {student?.avatar ? <img src={student.avatar} alt="" className="w-full h-full object-cover" /> : (student?.name ? getInitials(student.name) : 'S')}
               </div>
-              <button onClick={() => fileInput.current?.click()} disabled={uploading} className="absolute bottom-0 right-0 bg-[#0f2e29] text-white p-1.5 rounded-full border-2 border-white hover:brightness-125 disabled:opacity-60" aria-label="Change photo">
+              <button onClick={() => fileInput.current?.click()} disabled={uploading} className="absolute bottom-0 right-0 bg-[#054a4f] text-white p-1.5 rounded-full border-2 border-white hover:brightness-125 disabled:opacity-60" aria-label="Change photo">
                 {uploading ? <Loader2 size={13} className="animate-spin" /> : <Camera size={13} />}
               </button>
               <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={onPickPhoto} />
@@ -126,7 +126,7 @@ export default function Profile() {
               })}
             </ul>
             {offer.state === 'active' && (
-              <div className="mt-4 bg-[#0f2e29] text-white rounded-xl px-3 py-3 flex items-center gap-2 text-xs font-black">
+              <div className="mt-4 bg-[#054a4f] text-white rounded-xl px-3 py-3 flex items-center gap-2 text-xs font-black">
                 <Clock size={14} className="text-game-gold shrink-0" /> 15% OFF active · {offer.days} days {offer.hours} hrs left
               </div>
             )}
@@ -165,7 +165,7 @@ export default function Profile() {
                   const active = (editing ? form.alsoInterested : student?.alsoInterested || []).includes(o);
                   return editing
                     ? <button key={o} type="button" className={chip(active)} onClick={() => toggleInterest(o)}>{o}</button>
-                    : active ? <span key={o} className="px-3.5 py-2 rounded-xl text-sm font-bold bg-[#0f2e29] text-white">{o}</span> : null;
+                    : active ? <span key={o} className="px-3.5 py-2 rounded-xl text-sm font-bold bg-[#054a4f] text-white">{o}</span> : null;
                 })}
                 {!editing && (student?.alsoInterested || []).length === 0 && <span className="text-sm text-slate-300">—</span>}
               </div>

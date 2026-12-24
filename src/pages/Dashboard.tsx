@@ -26,10 +26,10 @@ type PurchaseDoc = FirestorePurchase & { id: string };
 // Header gradients for the free cards (cycled), matching the mockup.
 // Order matches the mockup: dark-teal, gold, medium-teal, near-black.
 const FREE_GRADIENTS = [
-  'bg-gradient-to-br from-[#1b4d44] to-[#0f3a33]',
-  'bg-gradient-to-br from-[#e8b93a] to-[#c9972a]',
-  'bg-gradient-to-br from-[#1e5a50] to-[#14433b]',
-  'bg-gradient-to-br from-[#122a26] to-[#0a1b18]',
+  'bg-gradient-to-br from-[#054a4f] to-[#054a4f]',
+  'bg-gradient-to-br from-[#f2c537] to-[#f2c537]',
+  'bg-gradient-to-br from-[#075d63] to-[#054a4f]',
+  'bg-gradient-to-br from-[#054a4f] to-[#054a4f]',
 ];
 
 export default function Dashboard() {
@@ -139,7 +139,7 @@ export default function Dashboard() {
                       {f.kind === 'video' ? <PlayCircle size={32} /> : <FileText size={32} />}
                     </div>
                   )}
-                  <span className="absolute top-2.5 left-2.5 text-[9px] font-black uppercase tracking-widest bg-white/95 text-[#b8860b] px-2 py-0.5 rounded shadow-sm">Free</span>
+                  <span className="absolute top-2.5 left-2.5 text-[9px] font-black uppercase tracking-widest bg-white/95 text-[#f2c537] px-2 py-0.5 rounded shadow-sm">Free</span>
                   {f.kind === 'video' && f.thumb && <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-white"><PlayCircle size={34} /></span>}
                 </div>
                 <div className="p-3.5 flex flex-col flex-1">
@@ -193,7 +193,7 @@ function DestinationCard(props: {
   return (
     <div className="card-solid p-6 flex flex-col min-h-[420px]">
       <div className="flex items-center gap-3 mb-5">
-        <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${props.iconGold ? 'bg-game-gold text-[#0f2e29]' : 'bg-[#0f2e29] text-white'}`}>{props.icon}</div>
+        <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${props.iconGold ? 'bg-game-gold text-[#054a4f]' : 'bg-[#054a4f] text-white'}`}>{props.icon}</div>
         <div>
           <h3 className="text-slate-900 font-black text-xl leading-none">{props.title}</h3>
           <p className="text-slate-400 text-xs font-medium mt-1.5">{props.opensIn}</p>
