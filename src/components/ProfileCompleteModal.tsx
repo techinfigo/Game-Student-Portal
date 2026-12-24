@@ -126,7 +126,7 @@ export default function ProfileCompleteModal({ offerPercent, onClose, onSaved }:
                   {avatarPreview ? <img src={avatarPreview} alt="" className="w-full h-full object-cover" /> : (form.name ? getInitials(form.name) : 'S')}
                 </div>
                 <button type="button" onClick={() => fileInput.current?.click()} aria-label="Add photo"
-                  className="absolute -bottom-1 -right-1 bg-[#0f2e29] text-white p-1.5 rounded-full border-2 border-white hover:brightness-125"><Camera size={12} /></button>
+                  className="absolute -bottom-1 -right-1 bg-[#054a4f] text-white p-1.5 rounded-full border-2 border-white hover:brightness-125"><Camera size={12} /></button>
                 <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={onPickPhoto} />
               </div>
               <div>

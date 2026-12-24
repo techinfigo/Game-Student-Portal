@@ -55,7 +55,7 @@ export default function OfferBanner({ offerPercent, onComplete }: Props) {
     return (
       <div className="rounded-2xl bg-game-teal p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="flex items-start gap-4">
-          <div className="bg-game-gold text-[#0f2e29] p-3 rounded-2xl shrink-0"><Gift size={22} /></div>
+          <div className="bg-game-gold text-[#054a4f] p-3 rounded-2xl shrink-0"><Gift size={22} /></div>
           <div>
             <h3 className="text-lg font-black text-white"><span className="text-game-gold">{offerPercent}% OFF</span> unlocked on every paid course</h3>
             <p className="text-sm text-white/65 mt-1 max-w-lg">Tap “Claim {offerPercent}% offer” to send us your details on WhatsApp{offer.msLeft > 0 ? ' — hurry, your offer is live for the next few days.' : ' and our team will apply your discount.'}</p>
@@ -70,7 +70,7 @@ export default function OfferBanner({ offerPercent, onComplete }: Props) {
           )}
           <div className="flex items-stretch gap-2.5">
             <a href={waUrl} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-game-gold text-[#0f2e29] px-5 py-3 rounded-xl font-black text-sm hover:brightness-105 transition-all whitespace-nowrap">
+              className="inline-flex items-center justify-center gap-2 bg-game-gold text-[#054a4f] px-5 py-3 rounded-xl font-black text-sm hover:brightness-105 transition-all whitespace-nowrap">
               Claim {offerPercent}% offer <MessageCircle size={16} />
             </a>
             <a href={`tel:${OFFICIAL_CALL}`}
@@ -87,7 +87,7 @@ export default function OfferBanner({ offerPercent, onComplete }: Props) {
   return (
     <div className="rounded-2xl border-2 border-dashed border-cream-border bg-cream p-6 sm:p-7">
       <div className="flex items-start gap-4">
-        <div className="bg-game-gold text-[#0f2e29] p-3 rounded-2xl shrink-0"><Gift size={22} /></div>
+        <div className="bg-game-gold text-[#054a4f] p-3 rounded-2xl shrink-0"><Gift size={22} /></div>
         <div className="flex-1 min-w-0">
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
             <div>
@@ -97,7 +97,7 @@ export default function OfferBanner({ offerPercent, onComplete }: Props) {
             <div className="flex items-center gap-4 shrink-0">
               <span className="text-xs font-black text-slate-500 whitespace-nowrap">{completion.percent}% DONE</span>
               <button onClick={onComplete}
-                className="inline-flex items-center gap-2 bg-[#0a211d] text-white px-5 py-2.5 rounded-xl font-black text-sm hover:brightness-125 transition-all whitespace-nowrap">
+                className="inline-flex items-center gap-2 bg-[#054a4f] text-white px-5 py-2.5 rounded-xl font-black text-sm hover:brightness-125 transition-all whitespace-nowrap">
                 Complete profile <Check size={15} />
               </button>
             </div>
@@ -108,7 +108,7 @@ export default function OfferBanner({ offerPercent, onComplete }: Props) {
               return (
                 <span key={f.key as string}
                   className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full ${
-                    done ? 'bg-[#0f2e29] text-white' : 'bg-white text-slate-600 border border-slate-200'
+                    done ? 'bg-[#054a4f] text-white' : 'bg-white text-slate-600 border border-slate-200'
                   }`}>
                   {done && <Check size={12} strokeWidth={3} className="text-game-gold" />} {f.label}
                 </span>

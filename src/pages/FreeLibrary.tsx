@@ -19,10 +19,10 @@ const TABS = ['For my goal', 'PDFs', 'Videos', 'Assignments', 'Strategy', 'All e
 type Tab = typeof TABS[number];
 
 const GRADS = [
-  'bg-gradient-to-br from-[#1b4d44] to-[#0f3a33]',
-  'bg-gradient-to-br from-[#e8b93a] to-[#c9972a]',
-  'bg-gradient-to-br from-[#1e5a50] to-[#14433b]',
-  'bg-gradient-to-br from-[#122a26] to-[#0a1b18]',
+  'bg-gradient-to-br from-[#054a4f] to-[#054a4f]',
+  'bg-gradient-to-br from-[#f2c537] to-[#f2c537]',
+  'bg-gradient-to-br from-[#075d63] to-[#054a4f]',
+  'bg-gradient-to-br from-[#054a4f] to-[#054a4f]',
 ];
 
 function videoLink(v: FirestoreVideoLecture): string {
@@ -105,7 +105,7 @@ export default function FreeLibrary() {
         <div className="flex flex-wrap gap-2">
           {TABS.map((t) => (
             <button key={t} onClick={() => setTab(t)}
-              className={`px-4 py-2 rounded-xl text-xs font-black transition-all ${tab === t ? 'bg-[#0f2e29] text-white' : 'bg-white text-slate-500 border border-slate-200 hover:border-slate-300'}`}>{t}</button>
+              className={`px-4 py-2 rounded-xl text-xs font-black transition-all ${tab === t ? 'bg-[#054a4f] text-white' : 'bg-white text-slate-500 border border-slate-200 hover:border-slate-300'}`}>{t}</button>
           ))}
         </div>
         <div className="relative lg:w-64">
@@ -130,7 +130,7 @@ export default function FreeLibrary() {
                   ) : (
                     <div className={`w-full h-full flex items-center justify-center text-white/90 ${GRADS[idx % 4]}`}>{i.kind === 'video' ? <PlayCircle size={32} /> : <FileText size={32} />}</div>
                   )}
-                  <span className="absolute top-2.5 left-2.5 text-[9px] font-black uppercase tracking-widest bg-white/95 text-[#b8860b] px-2 py-0.5 rounded shadow-sm">Free</span>
+                  <span className="absolute top-2.5 left-2.5 text-[9px] font-black uppercase tracking-widest bg-white/95 text-[#f2c537] px-2 py-0.5 rounded shadow-sm">Free</span>
                   {i.kind === 'video' && i.thumb && <span className="absolute inset-0 flex items-center justify-center bg-black/25 text-white"><PlayCircle size={34} /></span>}
                 </div>
                 <div className="p-3.5 flex flex-col flex-1">

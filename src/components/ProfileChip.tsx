@@ -20,7 +20,7 @@ export default function ProfileChip() {
       <div className="relative w-9 h-9">
         <svg viewBox="0 0 36 36" className="w-9 h-9 -rotate-90">
           <circle cx="18" cy="18" r="16" fill="none" stroke="#e8edeb" strokeWidth="3" />
-          <circle cx="18" cy="18" r="16" fill="none" stroke="#e8b93a" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${dash} 100.5`} />
+          <circle cx="18" cy="18" r="16" fill="none" stroke="#f2c537" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${dash} 100.5`} />
         </svg>
         <span className="absolute inset-0 flex items-center justify-center text-[9px] font-black text-slate-700">{pct}%</span>
       </div>

@@ -112,7 +112,7 @@ export async function buyPdf(pdf: { id: string; title: string }, couponCode?: st
         name: user.displayName || '',
         contact: user.phoneNumber || '',
       },
-      theme: { color: '#0f766e' },
+      theme: { color: '#075d63' },
       handler: async (resp: any) => {
         try {
           await postJson('/api/payments/verify', {
