@@ -107,6 +107,7 @@ export async function buyPdf(pdf: { id: string; title: string }, couponCode?: st
       amount: order.amount,
       currency: order.currency || 'INR',
       name: 'GAME Academy',
+      image: 'https://www.gameacademy.in/game-logo-square.png',
       description: order.pdfTitle || pdf.title,
       prefill: {
         name: user.displayName || '',
